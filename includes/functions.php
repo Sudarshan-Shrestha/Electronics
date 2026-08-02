@@ -1,7 +1,7 @@
 <?php
 /** Format a number as USD currency, e.g. 899 -> $899.00 */
-function money(float $amount): string {
-    return '$' . number_format($amount, 2);
+function money($amount) {
+    return 'NPR ' . number_format($amount, 2);
 }
 
 /** Store a one-time flash message shown on the next page load. */

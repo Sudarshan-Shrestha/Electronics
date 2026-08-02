@@ -74,7 +74,11 @@ $products = $stmt->fetchAll();
               <tr>
                 <td>
                   <div class="cell-name">
-                    <div class="table-thumb" style="background:<?= $p['category']==='laptop' ? '#E4F0EA' : '#E1F2F3' ?>;color:<?= $p['category']==='laptop' ? '#2E7D5B' : '#2FA8B3' ?>"><?= icon($p['category']) ?></div>
+                    <?php if (!empty($p['image']) && is_file(__DIR__ . '/../uploads/products/' . $p['image'])): ?>
+                      <img src="../uploads/products/<?= h($p['image']) ?>" alt="<?= h($p['name']) ?>" class="table-thumb" style="object-fit:cover;">
+                    <?php else: ?>
+                      <div class="table-thumb" style="background:<?= $p['category']==='laptop' ? '#E4F0EA' : '#E1F2F3' ?>;color:<?= $p['category']==='laptop' ? '#2E7D5B' : '#2FA8B3' ?>"><?= icon($p['category']) ?></div>
+                    <?php endif; ?>
                     <div>
                       <b><?= h($p['name']) ?></b>
                       <span><?= h($p['brand']) ?></span>

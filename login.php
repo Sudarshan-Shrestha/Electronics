@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       <button type="submit" class="btn btn-accent btn-block">Log in</button>
     </form>
     <p class="auth-foot">New here? <a href="register.php">Create an account</a></p>
-    <p class="auth-foot" style="margin-top:6px;">Setting up the store? <a href="install/create_admin.php">Create the first admin</a></p>
+   
   </div>
 </div>
 </body>

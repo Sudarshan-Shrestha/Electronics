@@ -46,8 +46,9 @@ $subtotal = 0;
 foreach ($items as $item) {
     $subtotal += $item['price'] * $item['quantity'];
 }
-$shipping = ($subtotal > 0 && $subtotal < 75) ? 12 : 0;
-$tax = round($subtotal * 0.0825, 2);
+// $shipping = ($subtotal > 0 && $subtotal < 75) ? 12 : 0;
+$shipping = 150;
+$tax = 0;
 $total = $subtotal + $shipping + $tax;
 ?>
 <!DOCTYPE html>
@@ -80,7 +81,11 @@ $total = $subtotal + $shipping + $tax;
       <div class="panel">
         <?php foreach ($items as $item): ?>
           <div class="cart-row">
-            <div class="table-thumb" style="background:<?= $item['category']==='laptop' ? '#E4F0EA' : '#E1F2F3' ?>;color:<?= $item['category']==='laptop' ? '#2E7D5B' : '#2FA8B3' ?>"><?= icon($item['category']) ?></div>
+            <?php if (!empty($item['image']) && is_file('../uploads/products/' . $item['image'])): ?>
+              <img src="../uploads/products/<?= h($item['image']) ?>" alt="<?= h($item['name']) ?>" class="table-thumb" style="object-fit:cover;">
+              <?php else: ?>
+                <div class="table-thumb" style="background:<?= $item['category']==='laptop' ? '#E4F0EA' : '#E1F2F3' ?>;color:<?= $item['category']==='laptop' ? '#2E7D5B' : '#2FA8B3' ?>"><?= icon($item['category']) ?></div>
+              <?php endif; ?>
             <div class="grow">
               <b><?= h($item['name']) ?></b>
               <div class="product-spec"><?= h($item['specs']) ?></div>
@@ -104,9 +109,10 @@ $total = $subtotal + $shipping + $tax;
         <div class="row"><span>Shipping</span><span><?= $shipping == 0 ? 'Free' : money($shipping) ?></span></div>
         <div class="row"><span>Estimated tax</span><span><?= money($tax) ?></span></div>
         <div class="row total"><span>Total</span><span><?= money($total) ?></span></div>
-        <form method="post" action="checkout.php" style="margin-top:16px;">
+        <a href="checkout.php" class="btn btn-accent btn-block" style="margin-top:16px;">Checkout</a>
+        <!-- <form method="post" action="checkout.php" style="margin-top:16px;">
           <button type="submit" class="btn btn-accent btn-block">Checkout</button>
-        </form>
+        </form> -->
       </div>
     <?php endif; ?>
   </main>

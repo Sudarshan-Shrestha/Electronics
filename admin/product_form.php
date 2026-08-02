@@ -1,4 +1,7 @@
 <?php
+
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 require_once '../config/db.php';
 require_once '../includes/auth.php';
 require_once '../includes/functions.php';
@@ -11,7 +14,7 @@ $isEdit = $id !== null;
 
 $product = [
     'name' => '', 'category' => 'laptop', 'brand' => '', 'price' => '',
-    'stock' => '', 'specs' => '', 'description' => '',
+    'stock' => '', 'specs' => '', 'description' => '', 'image' => null,
 ];
 $errors = [];
 
@@ -42,25 +45,66 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!is_numeric($product['price']) || $product['price'] < 0) $errors[] = 'Enter a valid price.';
     if (!is_numeric($product['stock']) || $product['stock'] < 0) $errors[] = 'Enter a valid stock quantity.';
 
+    // ---- Handle image upload ----
+    $newImageFilename = null;
+    if (isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+
+        if ($_FILES['image']['error'] !== UPLOAD_ERR_OK) {
+            $errors[] = 'Image upload failed. Please try again.';
+        } else {
+            $allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+            $finfo   = finfo_open(FILEINFO_MIME_TYPE);
+            $mime    = finfo_file($finfo, $_FILES['image']['tmp_name']);
+            finfo_close($finfo);
+
+            if (!isset($allowed[$mime])) {
+                $errors[] = 'Image must be a JPG, PNG, or WEBP file.';
+            } elseif ($_FILES['image']['size'] > 2 * 1024 * 1024) {
+                $errors[] = 'Image must be smaller than 2MB.';
+            } else {
+                $ext  = $allowed[$mime];
+                $newImageFilename = 'prod_' . bin2hex(random_bytes(8)) . '.' . $ext;
+                $destDir = '../uploads/products/';
+                if (!is_dir($destDir)) mkdir($destDir, 0755, true);
+
+                if (!move_uploaded_file($_FILES['image']['tmp_name'], $destDir . $newImageFilename)) {
+                    $errors[] = 'Could not save the uploaded image.';
+                    $newImageFilename = null;
+                }
+            }
+        }
+    }
+
     if (!$errors) {
+        // Decide which image filename to persist
+        $imageToSave = $product['image']; // keep existing by default
+        if ($newImageFilename) {
+            // Delete old file if replacing (only on edit)
+            if ($isEdit && !empty($product['image'])) {
+                $oldPath = '../uploads/products/' . $product['image'];
+                if (is_file($oldPath)) unlink($oldPath);
+            }
+            $imageToSave = $newImageFilename;
+        }
+
         if ($isEdit) {
             $stmt = $pdo->prepare(
-                'UPDATE products SET name=?, category=?, brand=?, price=?, stock=?, specs=?, description=? WHERE id=?'
+                'UPDATE products SET name=?, category=?, brand=?, price=?, stock=?, specs=?, description=?, image=? WHERE id=?'
             );
             $stmt->execute([
                 $product['name'], $product['category'], $product['brand'],
                 $product['price'], $product['stock'], $product['specs'],
-                $product['description'], $id,
+                $product['description'], $imageToSave, $id,
             ]);
             set_flash('success', 'Product updated.');
         } else {
             $stmt = $pdo->prepare(
-                'INSERT INTO products (name, category, brand, price, stock, specs, description) VALUES (?, ?, ?, ?, ?, ?, ?)'
+                'INSERT INTO products (name, category, brand, price, stock, specs, description, image) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
             );
             $stmt->execute([
                 $product['name'], $product['category'], $product['brand'],
                 $product['price'], $product['stock'], $product['specs'],
-                $product['description'],
+                $product['description'], $imageToSave,
             ]);
             set_flash('success', 'Product created.');
         }
@@ -94,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endforeach; ?>
 
     <div class="panel" style="max-width:640px;">
-      <form method="post">
+      <form method="post" enctype="multipart/form-data">
         <div class="field">
           <label for="name">Product name</label>
           <input type="text" id="name" name="name" value="<?= h($product['name']) ?>" required>
@@ -125,6 +169,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="field">
           <label for="description">Description</label>
           <textarea id="description" name="description" rows="4"><?= h($product['description']) ?></textarea>
+        </div>
+        <div class="field">
+          <label for="image">Product image</label>
+          <?php if (!empty($product['image']) && is_file('../uploads/products/' . $product['image'])): ?>
+            <div style="margin-bottom:8px;">
+              <img src="../uploads/products/<?= h($product['image']) ?>" alt="Current image" style="width:100px;height:100px;object-fit:cover;border-radius:8px;border:1px solid var(--border,#ddd);">
+              <div style="font-size:12px;color:var(--ink-soft);margin-top:4px;">Current image — upload a new one below to replace it.</div>
+            </div>
+          <?php endif; ?>
+          <input type="file" id="image" name="image" accept="image/jpeg,image/png,image/webp">
         </div>
         <button type="submit" class="btn btn-accent"><?= $isEdit ? 'Save changes' : 'Create product' ?></button>
       </form>

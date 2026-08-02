@@ -10,8 +10,26 @@ $featured = $pdo->query(
 )->fetchAll();
 
 $catCounts = $pdo->query(
-    "SELECT category, COUNT(*) AS c FROM products GROUP BY category"
+    "SELECT category, COUNT(*) AS c
+     FROM products
+     GROUP BY category"
 )->fetchAll(PDO::FETCH_KEY_PAIR);
+
+$categoryImages = [];
+
+$stmt = $pdo->query("
+    SELECT category, image
+    FROM products
+    WHERE image IS NOT NULL
+      AND image <> ''
+    ORDER BY created_at DESC
+");
+
+while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+    if (!isset($categoryImages[$row['category']])) {
+        $categoryImages[$row['category']] = $row['image'];
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -25,24 +43,79 @@ $catCounts = $pdo->query(
 
 <?php include 'includes/public_header.php'; ?>
 
-<section class="hero" id="top">
-  <div class="container">
-    <div>
-      <div class="hero-eyebrow"><span class="dot"></span> <?= array_sum($catCounts) ?> devices in stock</div>
-      <h1>Power up<br>your world<br><em>with TechNova.</em></h1>
-      <p>Two categories, done properly: flagship mobiles and workhorse laptops, benchmarked and shipped fast with honest pricing.</p>
-      <div class="hero-ctas">
-        <a href="#products" class="btn btn-accent">Shop the catalog</a>
-        <?php if (!is_logged_in()): ?>
-          <a href="register.php" class="btn btn-outline" style="background:transparent;border-color:#2A2F3A;color:#fff;">Create an account</a>
-        <?php endif; ?>
-      </div>
+<section class="section container" id="categories">
+    <span class="eyebrow"><span class="dot"></span> Browse</span>
+    <h2 class="section-title">Shop by category</h2>
+    <p class="section-sub">
+        We keep the catalog focused on two categories, curated well rather than spread thin.
+    </p>
+
+    <div class="cat-grid">
+
+        <!-- Laptop -->
+
+        <a href="index.php#products" class="cat-card">
+
+            <div class="ci">
+
+                <div class="cat-float">
+
+                    <?php if (!empty($categoryImages['laptop']) && file_exists('uploads/products/'.$categoryImages['laptop'])): ?>
+
+                        <img
+                            src="uploads/products/<?= h($categoryImages['laptop']) ?>"
+                            alt="Laptop">
+
+                    <?php else: ?>
+
+                        <?= icon('laptop') ?>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+
+            <div>
+                <h3>Laptops</h3>
+                <p><?= (int)($catCounts['laptop'] ?? 0) ?> models available</p>
+            </div>
+
+        </a>
+
+
+        <!-- Mobile -->
+
+        <a href="index.php#products" class="cat-card">
+
+            <div class="ci">
+
+                <div class="cat-float">
+
+                    <?php if (!empty($categoryImages['mobile']) && file_exists('uploads/products/'.$categoryImages['mobile'])): ?>
+
+                        <img
+                            src="uploads/products/<?= h($categoryImages['mobile']) ?>"
+                            alt="Mobile">
+
+                    <?php else: ?>
+
+                        <?= icon('mobile') ?>
+
+                    <?php endif; ?>
+
+                </div>
+
+            </div>
+
+            <div>
+                <h3>Smartphones</h3>
+                <p><?= (int)($catCounts['mobile'] ?? 0) ?> models available</p>
+            </div>
+
+        </a>
+
     </div>
-    <div class="hero-visual">
-      <div class="orbit-card orbit-1"><?= icon('laptop') ?><b>NovaBook Pro 14</b><span>$1,899.00</span></div>
-      <div class="orbit-card orbit-2"><?= icon('mobile') ?><b>Nova X12 5G</b><span>$899.00</span></div>
-    </div>
-  </div>
 </section>
 
 <section class="section container" id="categories">
@@ -68,9 +141,22 @@ $catCounts = $pdo->query(
   <div class="product-grid">
     <?php foreach ($featured as $p): ?>
       <div class="product-card">
-        <div class="product-media" style="background:<?= $p['category']==='laptop' ? '#E4F0EA' : '#E1F2F3' ?>;color:<?= $p['category']==='laptop' ? '#2E7D5B' : '#2FA8B3' ?>">
-          <?= icon($p['category']) ?>
-        </div>
+                <div class="product-media" style="background:<?= $p['category']==='laptop' ? '#E4F0EA' : '#E1F2F3' ?>;color:<?= $p['category']==='laptop' ? '#2E7D5B' : '#2FA8B3' ?>">
+
+              <?php if (!empty($p['image']) && is_file('uploads/products/' . $p['image'])): ?>
+
+                  <img
+                      src="uploads/products/<?= h($p['image']) ?>"
+                      alt="<?= h($p['name']) ?>"
+                      style="width:100%;height:100%;object-fit:cover;display:block;">
+
+              <?php else: ?>
+
+                  <?= icon($p['category']) ?>
+
+              <?php endif; ?>
+
+          </div>
         <div class="product-body">
           <span class="product-cat"><?= h(ucfirst($p['category'])) ?> · <?= h($p['brand']) ?></span>
           <h3 class="product-name"><?= h($p['name']) ?></h3>
