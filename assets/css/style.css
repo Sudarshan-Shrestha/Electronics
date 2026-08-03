@@ -136,7 +136,35 @@ footer.site-footer .logo{color:#fff;}
 .feature-card .fi svg{width:20px;height:20px;}
 .feature-card h4{font-size:15.5px;margin-bottom:6px;}
 .feature-card p{font-size:13.5px;color:var(--ink-soft);}
-
+.product-media{
+  position:relative;
+  width:100%;
+  aspect-ratio:1/.82;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:24px;
+  background:var(--bg-alt);
+  color:var(--ink-soft);
+}
+.product-media[data-cat="laptop"]{background:var(--green-soft);color:var(--green);}
+.product-media[data-cat="mobile"]{background:var(--cyan-soft);color:var(--cyan);}
+.product-media svg{
+  width:52%;
+  height:52%;
+  max-width:52%;
+  max-height:52%;
+  object-fit:contain;
+}
+.product-media-img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
 /* =========================================================
    PRODUCT GRID (used in landing preview + user shop)
    ========================================================= */
@@ -147,7 +175,14 @@ footer.site-footer .logo{color:#fff;}
 .product-media[data-cat="laptop"]{background:var(--green-soft);color:var(--green);}
 .product-media[data-cat="mobile"]{background:var(--cyan-soft);color:var(--cyan);}
 .product-media svg{width:52%;height:52%;}
-.product-media-img{width:100%;height:100%;object-fit:cover;}
+.product-media-img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
 .product-body{padding:16px;border-top:1px solid var(--line-soft);display:flex;flex-direction:column;gap:6px;flex:1;}
 .product-cat{align-self:flex-start;font-family:var(--font-mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);background:var(--bg-alt);padding:3px 8px;border-radius:5px;margin-bottom:2px;}
 .product-name{font-family:var(--font-display);font-size:15.5px;font-weight:600;line-height:1.3;}

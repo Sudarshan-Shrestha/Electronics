@@ -59,7 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (!isset($allowed[$mime])) {
                 $errors[] = 'Image must be a JPG, PNG, or WEBP file.';
-            } elseif ($_FILES['image']['size'] > 2 * 1024 * 1024) {
+            } elseif ($_FILES['image']['size'] > 9 * 1024 * 1024) {
                 $errors[] = 'Image must be smaller than 2MB.';
             } else {
                 $ext  = $allowed[$mime];
