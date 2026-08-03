@@ -30,7 +30,7 @@ foreach ($items as $item) {
 $shipping = 150;
 // $tax      = round($subtotal * 0.0825, 2);
 $tax      = 0;
-$total    = round($subtotal + $shipping + $tax, 2);
+$total    = $subtotal+ $shipping;
 
 $error = '';
 
@@ -103,7 +103,7 @@ $postalCode = trim($_POST['postal_code'] ?? '');
             }
             $codShipping = ($codTotal > 0 && $codTotal < 75) ? 12 : 0;
             $codTax      = round($codTotal * 0.0825, 2);
-            $codGrand    = round($codTotal + $codShipping + $codTax, 2);
+            $codGrand    = $codTotal + $shipping;
 
             $stmt = $pdo->prepare(
                 'INSERT INTO orders (

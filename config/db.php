@@ -6,8 +6,8 @@
  */
 $DB_HOST = 'localhost';
 $DB_NAME = 'technova_electronics';
-$DB_USER = 'suman';
-$DB_PASS = 'suman123';
+$DB_USER = 'sudarshan';
+$DB_PASS = 'sudarshan123';
 
 try {
     $pdo = new PDO(
